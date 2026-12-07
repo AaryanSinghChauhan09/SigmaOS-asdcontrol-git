@@ -92,7 +92,11 @@ pub struct ConfigSnapshot {
 }
 
 impl ConfigSnapshot {
-    pub fn new(commit_id: impl Into<String>, author: impl Into<String>, message: impl Into<String>) -> Self {
+    pub fn new(
+        commit_id: impl Into<String>,
+        author: impl Into<String>,
+        message: impl Into<String>,
+    ) -> Self {
         Self {
             commit_id: commit_id.into(),
             timestamp: 0,
@@ -111,13 +115,22 @@ impl ConfigSnapshot {
         for (id, curr) in &self.devices {
             if let Some(prev) = other.devices.get(id) {
                 if curr.brightness != prev.brightness {
-                    changes.push(format!("{id}: brightness changed {} -> {}", prev.brightness, curr.brightness));
+                    changes.push(format!(
+                        "{id}: brightness changed {} -> {}",
+                        prev.brightness, curr.brightness
+                    ));
                 }
                 if curr.contrast != prev.contrast {
-                    changes.push(format!("{id}: contrast changed {} -> {}", prev.contrast, curr.contrast));
+                    changes.push(format!(
+                        "{id}: contrast changed {} -> {}",
+                        prev.contrast, curr.contrast
+                    ));
                 }
                 if curr.auto_brightness != prev.auto_brightness {
-                    changes.push(format!("{id}: auto_brightness toggled to {}", curr.auto_brightness));
+                    changes.push(format!(
+                        "{id}: auto_brightness toggled to {}",
+                        curr.auto_brightness
+                    ));
                 }
             } else {
                 changes.push(format!("{id}: device added"));
@@ -150,14 +163,23 @@ impl AsdController {
     }
 
     pub fn get_device(&self, device_id: &str) -> Result<&DisplaySettings, AsdError> {
-        self.current.get(device_id).ok_or_else(|| AsdError::DeviceNotFound(device_id.into()))
+        self.current
+            .get(device_id)
+            .ok_or_else(|| AsdError::DeviceNotFound(device_id.into()))
     }
 
     pub fn get_device_mut(&mut self, device_id: &str) -> Result<&mut DisplaySettings, AsdError> {
-        self.current.get_mut(device_id).ok_or_else(|| AsdError::DeviceNotFound(device_id.into()))
+        self.current
+            .get_mut(device_id)
+            .ok_or_else(|| AsdError::DeviceNotFound(device_id.into()))
     }
 
-    pub fn commit_snapshot(&mut self, commit_id: impl Into<String>, author: impl Into<String>, msg: impl Into<String>) -> Result<&ConfigSnapshot, AsdError> {
+    pub fn commit_snapshot(
+        &mut self,
+        commit_id: impl Into<String>,
+        author: impl Into<String>,
+        msg: impl Into<String>,
+    ) -> Result<&ConfigSnapshot, AsdError> {
         if self.current.is_empty() {
             return Err(AsdError::EmptyConfig);
         }
@@ -168,8 +190,13 @@ impl AsdController {
     }
 
     pub fn rollback_to(&mut self, commit_id: &str) -> Result<(), AsdError> {
-        let snapshot = self.history.iter().find(|s| s.commit_id == commit_id)
-            .ok_or_else(|| AsdError::SnapshotConflict(format!("commit '{commit_id}' not found in history")))?;
+        let snapshot = self
+            .history
+            .iter()
+            .find(|s| s.commit_id == commit_id)
+            .ok_or_else(|| {
+                AsdError::SnapshotConflict(format!("commit '{commit_id}' not found in history"))
+            })?;
         self.current = snapshot.devices.clone();
         Ok(())
     }
@@ -262,10 +289,12 @@ mod tests {
         let mut dev = DisplaySettings::new("mon1");
         dev.brightness = 60;
         ctl.register_device(dev);
-        ctl.commit_snapshot("commit-a", "user", "initial 60%").unwrap();
+        ctl.commit_snapshot("commit-a", "user", "initial 60%")
+            .unwrap();
 
         ctl.get_device_mut("mon1").unwrap().brightness = 100;
-        ctl.commit_snapshot("commit-b", "user", "boost to 100%").unwrap();
+        ctl.commit_snapshot("commit-b", "user", "boost to 100%")
+            .unwrap();
 
         // Act
         ctl.rollback_to("commit-a").unwrap();
