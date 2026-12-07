@@ -11,6 +11,7 @@
 
 #![forbid(unsafe_code)]
 
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fmt;
 
@@ -24,6 +25,7 @@ pub enum AsdError {
     SnapshotConflict(String),
     ConfigParseError(String),
     EmptyConfig,
+    Io(String),
 }
 
 impl fmt::Display for AsdError {
@@ -35,6 +37,7 @@ impl fmt::Display for AsdError {
             Self::SnapshotConflict(msg) => write!(f, "git snapshot conflict: {msg}"),
             Self::ConfigParseError(e) => write!(f, "config parse error: {e}"),
             Self::EmptyConfig => write!(f, "configuration must define at least one device"),
+            Self::Io(m) => write!(f, "io error: {m}"),
         }
     }
 }
@@ -43,7 +46,7 @@ impl std::error::Error for AsdError {}
 
 // ── Display Device State ─────────────────────────────────────────────────────
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DisplaySettings {
     pub device_id: String,
     pub brightness: u32,
@@ -82,7 +85,7 @@ impl DisplaySettings {
 
 // ── Git-tracked Snapshot Model ───────────────────────────────────────────────
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ConfigSnapshot {
     pub commit_id: String,
     pub timestamp: u64,
@@ -147,7 +150,7 @@ impl ConfigSnapshot {
 
 // ── Manager & Builder ────────────────────────────────────────────────────────
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Serialize, Deserialize)]
 pub struct AsdController {
     current: HashMap<String, DisplaySettings>,
     history: Vec<ConfigSnapshot>,
@@ -203,6 +206,33 @@ impl AsdController {
 
     pub fn history_len(&self) -> usize {
         self.history.len()
+    }
+
+    /// Iterate current device settings.
+    pub fn devices(&self) -> impl Iterator<Item = &DisplaySettings> {
+        self.current.values()
+    }
+
+    /// Iterate commit history (oldest first).
+    pub fn history(&self) -> impl Iterator<Item = &ConfigSnapshot> {
+        self.history.iter()
+    }
+
+    /// Current device count.
+    pub fn device_count(&self) -> usize {
+        self.current.len()
+    }
+
+    /// Persist controller state as JSON.
+    pub fn save_to(&self, path: impl AsRef<std::path::Path>) -> Result<(), AsdError> {
+        let data = serde_json::to_string_pretty(self).map_err(|e| AsdError::Io(e.to_string()))?;
+        std::fs::write(path, data).map_err(|e| AsdError::Io(e.to_string()))
+    }
+
+    /// Load persisted state.
+    pub fn load_from(path: impl AsRef<std::path::Path>) -> Result<Self, AsdError> {
+        let data = std::fs::read_to_string(path).map_err(|e| AsdError::Io(e.to_string()))?;
+        serde_json::from_str(&data).map_err(|e| AsdError::Io(e.to_string()))
     }
 }
 
