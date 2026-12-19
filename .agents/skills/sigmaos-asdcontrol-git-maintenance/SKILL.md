@@ -1,6 +1,6 @@
 ---
 name: sigmaos-asdcontrol-git-maintenance
-description: Maintain SigmaOS-asdcontrol-git (system): ASD control via git-tracked config
+description: "Maintain SigmaOS-asdcontrol-git (system): ASD control via git-tracked config"
 ---
 
 # SigmaOS-asdcontrol-git Maintenance & Parity Skill
