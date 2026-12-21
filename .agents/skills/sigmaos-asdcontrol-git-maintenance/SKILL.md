@@ -19,18 +19,18 @@ Use this skill whenever modifying `SigmaOS-asdcontrol-git` code, tests, manifest
 | **Category** | Utilities |
 | **Language** | unknown |
 | **License** | GPL-3.0-or-later |
-| **Tier** | Not recorded |
+| **Tier** | Tier 5 |
 | **Provides** | None declared |
 | **Depends on** | None declared |
 
 ## 2. Current Status
 
-- **Working State:** Not recorded
-- **Maturity:** Not recorded
-- **Test Evidence:** Not recorded
-- **Next Milestone:** Not recorded
-- **CI Workflows:** Not recorded
-- **Git State:** Not recorded
+- **Working State:** Implemented — see STATUS.md
+- **Maturity:** Implemented
+- **Test Evidence:** 7 unit tests passing with cargo test --offline
+- **Next Milestone:** DDC/CI hardware protocol backend
+- **CI Workflows:** ci.yml
+- **Git State:** `main` @ eff97a4; uncommitted changes present
 
 ## 3. Rules & Guidelines
 
