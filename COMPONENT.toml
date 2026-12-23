@@ -1,6 +1,7 @@
 [component]
 name = "SigmaOS-asdcontrol-git"
 description = "ASD control via git-tracked config"
+language = "rust"
 license = "GPL-3.0-or-later"
 version = "0.1.0"
 tier = 5
